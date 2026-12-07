@@ -1,3 +1,37 @@
-fn main() {
-    println!("Hello, world!");
+mod ftp;
+use std::io::{Error, Write};
+use std::io::{stdin, stdout};
+
+fn read_input() -> String {
+    let mut input = String::new();
+    stdout().flush().expect("Failed to flush stdout");
+    stdin().read_line(&mut input).expect("Failed to read input");
+    input.trim().to_string()
+}
+
+fn main() -> Result<(), Error> {
+
+    //Stabilish a connection to the FTP server throw TCP
+    const FTP_SERVER_IP: &str = "127.0.0.1";
+    const FTP_SERVER_PORT: u16 = 2121;
+
+    let mut client = ftp::FtpClient::connect(FTP_SERVER_IP, FTP_SERVER_PORT)?;
+
+    let r = client.get_response()?;
+    println!("Response: {}", r);
+
+    // Auth comunication
+    print!("Enter username: ");
+    let username = read_input();
+    client.send_command(&format!("USER {}", username))?;
+    let r = client.get_response()?;
+    println!("Response: {}", r);
+
+    print!("Enter password: ");
+    let password = read_input();
+    client.send_command(&format!("PASS {}", password))?;
+    let r = client.get_response()?;
+    println!("Response: {}", r);
+
+    Ok(())
 }
