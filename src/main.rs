@@ -11,7 +11,7 @@ fn read_input() -> String {
 
 fn main() -> Result<(), Error> {
 
-    //Stabilish a connection to the FTP server throw TCP
+    //Establish a connection to the FTP server through TCP
     const FTP_SERVER_IP: &str = "127.0.0.1";
     const FTP_SERVER_PORT: u16 = 2121;
 
