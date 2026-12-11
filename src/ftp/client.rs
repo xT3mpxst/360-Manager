@@ -1,4 +1,5 @@
 use std::net::TcpStream;
+use super::response::FtpResponse;
 use std::io::Error;
 use std::io::{Read, Write};
 
@@ -24,11 +25,12 @@ impl FtpClient {
     }
 
     // Gets the response from the FTP server.
-    pub fn get_response(&mut self) -> Result<String, Error> {
+    pub fn get_response(&mut self) -> Result<FtpResponse, Error> {
         let mut buffer = [0; 1024];
         let bytes_read = self.stream.read(&mut buffer)?;
-        let response = String::from_utf8_lossy(&buffer[..bytes_read]).to_string();
-        Ok(response)
+        let response = String::from_utf8_lossy(&buffer[..bytes_read]);
+        
+        FtpResponse::parse(&response)
     }
 
     // Sends a command to the FTP server.

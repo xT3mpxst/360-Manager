@@ -1,13 +1,15 @@
 mod ftp;
-use std::io::{Error, Write};
-use std::io::{stdin, stdout};
 
-fn read_input() -> String {
-    let mut input = String::new();
-    stdout().flush().expect("Failed to flush stdout");
-    stdin().read_line(&mut input).expect("Failed to read input");
-    input.trim().to_string()
-}
+use std::io::Error;
+// use std::io::{Error, Write};
+// use std::io::{stdin, stdout};
+
+// fn read_input() -> String {
+//     let mut input = String::new();
+//     stdout().flush().expect("Failed to flush stdout");
+//     stdin().read_line(&mut input).expect("Failed to read input");
+//     input.trim().to_string()
+// }
 
 fn main() -> Result<(), Error> {
 
@@ -18,20 +20,26 @@ fn main() -> Result<(), Error> {
     let mut client = ftp::FtpClient::connect(FTP_SERVER_IP, FTP_SERVER_PORT)?;
 
     let r = client.get_response()?;
-    println!("Response: {}", r);
+    match r.get_code() {
+        220 => println!("Connected to FTP server successfully."),
+        _ => {
+            println!("Failed to connect to FTP server. Response: {}", r.get_message());
+            return Err(Error::new(std::io::ErrorKind::Other, "Failed to connect to FTP server"));
+        }
+    }
 
-    // Auth comunication
-    print!("Enter username: ");
-    let username = read_input();
-    client.send_command(&format!("USER {}", username))?;
-    let r = client.get_response()?;
-    println!("Response: {}", r);
+    // // Auth comunication
+    // print!("Enter username: ");
+    // let username = read_input();
+    // client.send_command(&format!("USER {}", username))?;
+    // let r = client.get_response()?;
+    // println!("Response: {}", r);
 
-    print!("Enter password: ");
-    let password = read_input();
-    client.send_command(&format!("PASS {}", password))?;
-    let r = client.get_response()?;
-    println!("Response: {}", r);
+    // print!("Enter password: ");
+    // let password = read_input();
+    // client.send_command(&format!("PASS {}", password))?;
+    // let r = client.get_response()?;
+    // println!("Response: {}", r);
 
     Ok(())
 }
