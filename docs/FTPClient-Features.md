@@ -7,7 +7,7 @@ The objective of this version is to develop a functional FTP client capable of c
 - [x] Receive and read the FTP server response.
 - [x] Send commands to the FTP server.
 - [x] Authenticate with the FTP server.
-- [ ] The application must interpret FTP responses
+- [x] The application must interpret FTP responses
 - [ ] The application must interact with "PASV mode required" commands.
 - [ ] Session control.
 - [ ] Disconnect through QUIT.
