@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+storage/*
+!storage/Hdd/
+storage/Hdd/*
+!storage/Hdd/test.txt

@@ -1,9 +1,10 @@
 use std::net::TcpStream;
+use super::response::FtpResponse;
+use std::io::BufReader;
 use std::io::Error;
-use std::io::{Read, Write};
-
+use std::io::Write;
 pub struct FtpClient {
-    stream: TcpStream,
+    stream: BufReader<TcpStream>,
 }
 
 impl FtpClient {
@@ -14,7 +15,7 @@ impl FtpClient {
         match connection {
             Ok(connection) => {
                 println!("Connected to FTP server at {}:{}", ip, port);
-                Ok(FtpClient { stream: connection })
+                Ok(FtpClient { stream: BufReader::new(connection) })
             }
             Err(e) => {
                 println!("Failed to connect to FTP server at {}:{} - {}", ip, port, e);
@@ -24,17 +25,14 @@ impl FtpClient {
     }
 
     // Gets the response from the FTP server.
-    pub fn get_response(&mut self) -> Result<String, Error> {
-        let mut buffer = [0; 1024];
-        let bytes_read = self.stream.read(&mut buffer)?;
-        let response = String::from_utf8_lossy(&buffer[..bytes_read]).to_string();
-        Ok(response)
+    pub fn get_response(&mut self) -> Result<FtpResponse, Error> {
+        FtpResponse::parse(&mut self.stream)
     }
 
     // Sends a command to the FTP server.
     pub fn send_command(&mut self, message: &str) -> Result<(), Error> {
         let command = format!("{}\r\n", message);
-        self.stream.write_all(command.as_bytes())?;
+        self.stream.get_mut().write_all(command.as_bytes())?;
         Ok(())
     }
 }
