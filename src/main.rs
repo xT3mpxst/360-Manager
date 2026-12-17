@@ -21,7 +21,7 @@ fn main() -> Result<(), Error> {
 
     let r = client.get_response()?;
     match r.get_code() {
-        220 => println!("Connected to FTP server successfully."),
+        220 => println!("{}", r.get_message()),
         _ => {
             println!("Failed to connect to FTP server. Response: {}", r.get_message());
             return Err(Error::new(std::io::ErrorKind::Other, "Failed to connect to FTP server"));
@@ -34,7 +34,7 @@ fn main() -> Result<(), Error> {
     client.send_command(&format!("USER {}", username))?;
     let r = client.get_response()?;
     match r.get_code() {
-        331 => println!("Username accepted. Please enter your password."),
+        331 => println!("{}", r.get_message()),
         _ => {
             println!("Failed to authenticate username. Response: {}", r.get_message());
             return Err(Error::new(std::io::ErrorKind::Other, "Failed to authenticate username"));

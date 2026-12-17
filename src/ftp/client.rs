@@ -1,9 +1,8 @@
 use std::net::TcpStream;
 use super::response::FtpResponse;
-use std::io::{BufRead, BufReader};
+use std::io::BufReader;
 use std::io::Error;
 use std::io::Write;
-
 pub struct FtpClient {
     stream: BufReader<TcpStream>,
 }
@@ -27,15 +26,7 @@ impl FtpClient {
 
     // Gets the response from the FTP server.
     pub fn get_response(&mut self) -> Result<FtpResponse, Error> {
-        let mut response = String::new();
-        let bytes_read= self.stream.read_line(&mut response)?; //Reads until '/n' or EOF is encountered
-        if bytes_read == 0 {
-            return Err(Error::new(std::io::ErrorKind::UnexpectedEof, "End of stream reached while reading response"));
-        } 
-        if !response.ends_with("\r\n") {
-            return Err(Error::new(std::io::ErrorKind::InvalidData, "Missing CLRF at the end of the FTP response"));
-        }
-        FtpResponse::parse(response.trim_end_matches("\r\n"))
+        FtpResponse::parse(&mut self.stream)
     }
 
     // Sends a command to the FTP server.
